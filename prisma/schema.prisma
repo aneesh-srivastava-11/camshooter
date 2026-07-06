@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Player {
+  id        String    @id @default(cuid())
+  name      String
+  createdAt DateTime  @default(now())
+  sessions  Session[]
+}
+
+model Session {
+  id            String   @id @default(cuid())
+  player        Player   @relation(fields: [playerId], references: [id])
+  playerId      String
+  score         Int
+  shotsFired    Int
+  shotsHit      Int
+  accuracy      Float
+  bestStreak    Int
+  avgReactionMs Int?
+  difficultyMax Int
+  mode          String   // "endless" | "timeattack" | "precision"
+  createdAt     DateTime @default(now())
+}
+
+model Leaderboard {
+  id         String   @id @default(cuid())
+  playerName String
+  score      Int
+  mode       String
+  createdAt  DateTime @default(now())
+
+  @@index([mode, score])
+}
